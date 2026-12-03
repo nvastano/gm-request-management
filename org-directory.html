@@ -77,7 +77,8 @@ select option { background: var(--surface2); }
 .filter-leaders { padding: 8px 13px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; white-space: nowrap; }
 .filter-leaders:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-glow2); }
 .filter-leaders.active { border-color: var(--orange); background: var(--orange-glow); color: var(--orange); font-weight: 600; }
-.claude-badge { position: absolute; bottom: -3px; right: -3px; width: 16px; height: 16px; background: #7c3aed; border-radius: 50%; border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center; font-size: 8px; color: #fff; font-weight: 700; z-index: 2; line-height: 1; }
+.claude-badge { position: absolute; bottom: -3px; right: -3px; width: 16px; height: 16px; background: #cc5500; border-radius: 50%; border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center; z-index: 2; overflow: hidden; padding: 1px; box-sizing: border-box; }
+.claude-badge img { width: 100%; height: 100%; object-fit: contain; display: block; }
 .filter-claude { padding: 8px 13px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; white-space: nowrap; }
 .filter-claude:hover { border-color: #7c3aed; color: #7c3aed; background: rgba(124,58,237,0.08); }
 .filter-claude.active { border-color: #7c3aed; background: rgba(124,58,237,0.15); color: #a78bfa; font-weight: 600; }
@@ -239,7 +240,7 @@ footer { padding: 18px 32px; border-top: 1px solid var(--border); font-family: v
     <input type="text" id="search" placeholder="Search name or role..." oninput="render()">
   </div>
   <button class="filter-leaders" id="leadersBtn" onclick="toggleLeadersFilter()">★ Leaders</button>
-  <button class="filter-claude" id="claudeBtn" onclick="toggleClaudeFilter()">✦ Claude</button>
+  <button class="filter-claude" id="claudeBtn" onclick="toggleClaudeFilter()"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABSklEQVR42pXTA6hfURzA8dm2rTQ7zguztzDbjHOYw7w4P9tWeLZt2zrvW/2qv3Hqc++xTz/dkPHo2H3s0EgPwVqi5gMVh6MLuRgoeWdRKlUs6uQrFA5L+iXCJT4HUTip22gz7DAXE1GLGPTHd3zCOKRB4YRuB6tQh2rsxm0oHIQHLsINCr+MTX0uQtCLD8hHjPCCQgpGmlr/AFxHM5Rol3831mEFzuAttg6QKT/FTfo4hUKcR770O1T+CkGIwjUMQ+UgPumYi3GYhCHSSEEz1MEJEahGJVIMLWMRHFCIbigRhUdwRS0U7uleordoxWvpxB3F6EUV/mAIBmAZBml2kIIErMUVxOAIfuAfUvAJPgZPQnZ3MDahCovwBC8wDTUSPwtfY8c4HvnYK2k3XJP4cXRhOqYZ62ACtmukS3FII30Mo6x5WJcw1VSdPnOnOXJoG3D+AAAAAElFTkSuQmCC" alt="" style="width:12px;height:12px;vertical-align:middle;margin-right:4px;"> Claude</button>
   <button class="clear-btn" onclick="clearFilters()">Clear</button>
 </div>
 <div class="team-pills" id="teamPills"></div>
@@ -674,7 +675,7 @@ function render() {
           <img src="${headshotPath(m.name)}" alt="${m.name}"
             onload="this.classList.add('loaded')" onerror="this.style.display='none'">
           <span class="initials">${initials(m.name)}</span>
-          ${hasClaude(m.name) ? `<span class="claude-badge" title="Has Claude access">✦</span>` : ''}
+          ${hasClaude(m.name) ? `<span class="claude-badge" title="Has Claude access"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAABSklEQVR42pXTA6hfURzA8dm2rTQ7zguztzDbjHOYw7w4P9tWeLZt2zrvW/2qv3Hqc++xTz/dkPHo2H3s0EgPwVqi5gMVh6MLuRgoeWdRKlUs6uQrFA5L+iXCJT4HUTip22gz7DAXE1GLGPTHd3zCOKRB4YRuB6tQh2rsxm0oHIQHLsINCr+MTX0uQtCLD8hHjPCCQgpGmlr/AFxHM5Rol3831mEFzuAttg6QKT/FTfo4hUKcR770O1T+CkGIwjUMQ+UgPumYi3GYhCHSSEEz1MEJEahGJVIMLWMRHFCIbigRhUdwRS0U7uleordoxWvpxB3F6EUV/mAIBmAZBml2kIIErMUVxOAIfuAfUvAJPgZPQnZ3MDahCovwBC8wDTUSPwtfY8c4HvnYK2k3XJP4cXRhOqYZ62ACtmukS3FII30Mo6x5WJcw1VSdPnOnOXJoG3D+AAAAAElFTkSuQmCC" alt="Claude"></span>` : ''}
         </div>
         ${monkeyPath(m.name) ? `<div class="monkey-popup"><img src="${monkeyPath(m.name)}" alt="${m.name} monkey"></div>` : ''}
         <div class="card-info">
