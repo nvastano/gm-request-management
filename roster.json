@@ -281,7 +281,7 @@
     },
     {
       "id": "sales---investing-and-tax-1773931773044",
-      "label": "Sales - Investing and Tax",
+      "label": "Sales - Investing",
       "visible": true,
       "dot": "#378ADD",
       "badgeBg": "#E6F1FB",
@@ -306,27 +306,40 @@
           "isLeader": false
         },
         {
-          "name": "Brian Ward",
-          "visible": true,
-          "role": "MRR",
-          "isLeader": false
-        },
-        {
-          "name": "Conor Wiley",
-          "visible": true,
-          "role": "MRR",
-          "isLeader": false
-        },
-        {
           "name": "Jacob Stone",
           "visible": true,
-          "role": "SDR",
-          "isLeader": false
+          "role": "MRR",
+          "isLeader": false,
+          "emailOverride": ""
         },
         {
           "name": "Jackson Feldbauer",
           "visible": true,
           "role": "MRR",
+          "emailOverride": "",
+          "isLeader": false
+        }
+      ]
+    },
+    {
+      "id": "sales---tax-1796329005938",
+      "label": "Sales - Tax",
+      "visible": true,
+      "dot": "#378ADD",
+      "badgeBg": "#E6F1FB",
+      "badgeText": "#185FA5",
+      "members": [
+        {
+          "name": "Jordan Farley",
+          "visible": true,
+          "role": "Leader",
+          "emailOverride": "",
+          "isLeader": true
+        },
+        {
+          "name": "Conor Wiley",
+          "visible": true,
+          "role": "AE",
           "emailOverride": "",
           "isLeader": false
         }
@@ -402,12 +415,6 @@
           "isLeader": false
         },
         {
-          "name": "Tori Wheeler",
-          "visible": true,
-          "role": "Coach",
-          "isLeader": false
-        },
-        {
           "name": "Lily Lee",
           "visible": true,
           "role": "Coach",
@@ -431,6 +438,13 @@
       "badgeBg": "#FCEBEB",
       "badgeText": "#A32D2D",
       "members": [
+        {
+          "name": "Zac Karr",
+          "visible": true,
+          "role": "Leader",
+          "emailOverride": "",
+          "isLeader": true
+        },
         {
           "name": "Ashley Cook",
           "visible": true,
