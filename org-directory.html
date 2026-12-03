@@ -77,6 +77,10 @@ select option { background: var(--surface2); }
 .filter-leaders { padding: 8px 13px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; white-space: nowrap; }
 .filter-leaders:hover { border-color: var(--orange); color: var(--orange); background: var(--orange-glow2); }
 .filter-leaders.active { border-color: var(--orange); background: var(--orange-glow); color: var(--orange); font-weight: 600; }
+.claude-badge { position: absolute; bottom: -3px; right: -3px; width: 16px; height: 16px; background: #7c3aed; border-radius: 50%; border: 2px solid var(--bg); display: flex; align-items: center; justify-content: center; font-size: 8px; color: #fff; font-weight: 700; z-index: 2; line-height: 1; }
+.filter-claude { padding: 8px 13px; font-family: var(--mono); font-size: 11px; border: 1px solid var(--border); border-radius: 4px; background: transparent; color: var(--muted); cursor: pointer; transition: all .15s; white-space: nowrap; }
+.filter-claude:hover { border-color: #7c3aed; color: #7c3aed; background: rgba(124,58,237,0.08); }
+.filter-claude.active { border-color: #7c3aed; background: rgba(124,58,237,0.15); color: #a78bfa; font-weight: 600; }
 .copy-emails-btn { display: flex; align-items: center; gap: 5px; font-family: var(--mono); font-size: 10px; padding: 4px 10px; border-radius: 3px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; white-space: nowrap; transition: all .15s; flex-shrink: 0; }
 .copy-emails-btn:hover { background: var(--surface2); border-color: var(--border-light); color: var(--text); }
 .copy-confirm { display: none; color: var(--green); font-weight: 500; }
@@ -235,6 +239,7 @@ footer { padding: 18px 32px; border-top: 1px solid var(--border); font-family: v
     <input type="text" id="search" placeholder="Search name or role..." oninput="render()">
   </div>
   <button class="filter-leaders" id="leadersBtn" onclick="toggleLeadersFilter()">★ Leaders</button>
+  <button class="filter-claude" id="claudeBtn" onclick="toggleClaudeFilter()">✦ Claude</button>
   <button class="clear-btn" onclick="clearFilters()">Clear</button>
 </div>
 <div class="team-pills" id="teamPills"></div>
@@ -381,6 +386,46 @@ let editingMemberIdx = null;
 let addingToTeamId = null;
 let renamingTeamId = null;
 let leadersOnly = false;
+let claudeOnly = false;
+
+const CLAUDE_MEMBERS = new Set([
+  'Alec Brown','Alex MacArthur','Alex Shepherd','Aline Leite','Alix Chung',
+  'Amanda Brush','Andrew DeWitt','Andrew Maksymowich','Andy Mays','Ashley Cook',
+  'Ashley Patterson','Ashlie Wilson','Aubrey Binkley','Austin Barry','Austin Deitz',
+  'Beau Foster','Ben Drake','Ben Rios','Beth DeGrave','Brady Hicks','Brady Steed',
+  'Brandon Ray','Brianna Moore','C.L. Walker','Cade Saunders','Camille Bunch',
+  'Candace Hawkins','Casey Cox','Chandler Gaines','Charles Camp','Chloe Criswell',
+  'Chris Hawtrey','Chris Krosky','Chris Spurgeon','Chris White','Chris Woolcott',
+  'Christine Medina','Claire Reinthaler','Cody Weber','Cole Meier','Dalton Zebrak',
+  'Danae Hall','Daniel Dickerson','Daniel Hobbs','Daniel McKinnon','Danielle Bothe',
+  'Danny Garrett','Darrell Moore','David Crooks','Denney Abraham','Drew Williamson',
+  'Elizabeth Van Kort','Elly Campbell','Elyse Kelly','Emily Cummings','Emily Jahn',
+  'Emma Przybysz','Eric Bishop','Eric Champlin','Eric Upton','Gabe Fox',
+  'Gavin McClees','Geoff Webb','Giorgi Navrozashvili','Greg Jinkerson','Heidi Smith',
+  'Henrik Weber','Holly Rudge','Hope Ross','Inga Seppala','Irving Lopez',
+  'Isaiah Colson','Ivan Portugal','JJ Jung','Jackie Page','Jacob Chappell',
+  'Jacob Kern','Jacob Reinmiller','Jacob Wedding','Jalen Rogers','James Truitt',
+  'Jason Jeong','Jason Miller','Jeff Stephens','Jennifer Florio','Jess Tindol',
+  'Jim Dinardo','Jim Ebert','Jo Harris','Joe Essay','Joe Trocki','Joe Williamson',
+  'John Markie','Jon Jester','Jon Widener','Jordan Farley','Jordon Smith',
+  'Jorge Gonzalez','Josh Friend','Josh Fulton','Josh Hauskins','Josh Schwartz',
+  'Josh Sikes','Josh Turner','Joshua Kaul','Justin Leggett','Karla Gallegos',
+  'Karlee Hildebrand','Kasia Naessens','Katie Fargis','Katrien Shaw','Kelsey Kracke',
+  'Kevin Hiemenz','Kevin McCreary','Kevin Steele','Kristen Crosley','Kristin Pope',
+  'Kristy Sullivan','Kurt Treangen','Kyle Richardson','Landon Whitlock',
+  'Laura Formanek','Lauren Santos','Lena Kelly','Lucas Sterrett','Mallory Mason',
+  'Matt Amick','Matt Dreiss','Matt George','Matt Mango','Matt Robinson',
+  'Megan Patterson','Meredith Herndon','Michael Cole','Michael Lucas',
+  'Michelle Blanco','Michelle Dixon','Mike Colling','Nathan Stines','Nick Rotondo',
+  'Nick Schmidt','Nick Vastano','Phil Gemmell','Power Jensen','Preston Abraham',
+  'Rachel Follis','Rachel Neff','Randall Wanamaker','Ren Chalk','Richard Prince',
+  'Rob Carr','Ryan Conner','Ryan Gaylord','Ryan Puhr','Sam Curbelo','Sam Jimison',
+  'Sarah Peyton','Sarah Webb','Scott Bynum','Scott Hickam','Scott Lerman',
+  'Sergio Cruz','Shaelyn Smith','Shari Ebach','Stetson Stallworth','Taylor Bauer',
+  'Tim Hauser','Tim Montie','Tim Reynolds','Tina Teschner','Travis Engebretsen',
+  'Travis Tabler','Trevis McGill','Valerie Scott','Wesley Kee','Zac Karr',
+  'Zach Evans','Zach McCain','Zack Miklich','Zena Leonard'
+]);
 let selectedTeams = new Set();
 
 // ── INIT ──────────────────────────────────────────────────────
@@ -492,6 +537,16 @@ function toggleTeamPill(teamId) {
   render();
 }
 
+function hasClaude(name) {
+  return CLAUDE_MEMBERS.has(name) || CLAUDE_MEMBERS.has(name.replace('Mckinnon','McKinnon'));
+}
+
+function toggleClaudeFilter() {
+  claudeOnly = !claudeOnly;
+  document.getElementById('claudeBtn').classList.toggle('active', claudeOnly);
+  render();
+}
+
 function toggleLeadersFilter() {
   leadersOnly = !leadersOnly;
   document.getElementById('leadersBtn').classList.toggle('active', leadersOnly);
@@ -502,7 +557,9 @@ function clearFilters() {
   document.getElementById('search').value = '';
   selectedTeams.clear();
   leadersOnly = false;
+  claudeOnly = false;
   document.getElementById('leadersBtn').classList.remove('active');
+  document.getElementById('claudeBtn').classList.remove('active');
   buildFilter();
   render();
 }
@@ -555,6 +612,7 @@ function render() {
     const members = team.members.filter(m => {
       if (!adminMode && !m.visible) return false;
       if (leadersOnly && !m.isLeader) return false;
+      if (claudeOnly && !hasClaude(m.name)) return false;
       return m.name.toLowerCase().includes(q) || m.role.toLowerCase().includes(q);
     });
     if (!adminMode && members.length === 0) return;
@@ -612,10 +670,11 @@ function render() {
           ondrop="onDrop(event)"
           ondragend="onDragEnd(event)">
         ${adminMode ? `<span class="drag-handle" onclick="event.stopPropagation()">⠿</span>` : ''}
-        <div class="avatar ${m.isLeader ? 'leader-ring' : ''}" style="background:${team.badgeBg};color:${team.badgeText};">
+        <div class="avatar ${m.isLeader ? 'leader-ring' : ''}" style="background:${team.badgeBg};color:${team.badgeText};position:relative;">
           <img src="${headshotPath(m.name)}" alt="${m.name}"
             onload="this.classList.add('loaded')" onerror="this.style.display='none'">
           <span class="initials">${initials(m.name)}</span>
+          ${hasClaude(m.name) ? `<span class="claude-badge" title="Has Claude access">✦</span>` : ''}
         </div>
         ${monkeyPath(m.name) ? `<div class="monkey-popup"><img src="${monkeyPath(m.name)}" alt="${m.name} monkey"></div>` : ''}
         <div class="card-info">
@@ -636,7 +695,7 @@ function render() {
 
   const total = roster.teams.reduce((a,t) => a + t.members.filter(m=>m.visible).length, 0);
   const q2 = document.getElementById('search').value.trim();
-  document.getElementById('total-count').textContent = (q2 || selectedTeams.size > 0 || leadersOnly)
+  document.getElementById('total-count').textContent = (q2 || selectedTeams.size > 0 || leadersOnly || claudeOnly)
     ? `${totalShown} of ${total} people` : `${total} people · ${roster.teams.filter(t=>t.visible).length} teams`;
 }
 
