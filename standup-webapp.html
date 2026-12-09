@@ -492,6 +492,12 @@ const DB = {
           const defMet=def.metrics.find(dm=>dm.id===met.id);
           if(defMet&&met.name!==defMet.name){ met.name=defMet.name; patched=true; }
         });
+        def.metrics.forEach(defMet=>{
+          if(!m.metrics.some(met=>met.id===defMet.id)){
+            m.metrics.push({id:defMet.id,name:defMet.name});
+            patched=true;
+          }
+        });
       }
     });
     if(!_cache.agendaNotes){ _cache.agendaNotes={}; patched=true; }
